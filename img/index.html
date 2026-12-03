@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JoyBite™ Ad — Full-Bleed JPG Generator</title>
+  <style>
+    
+  </style>
+</head>
+<body>
+
+  <div class="controls">
+    <button id="downloadBtn">Download as .JPG (1080×1920)</button>
+    <span class="hint">Full-bleed ad poster, zero borders</span>
+  </div>
+
+  <div class="preview-wrap">
+    <svg id="adSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920">
+      <defs>
+        <!-- Pop-art diner gradient background -->
+        <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#ff2a6d" />
+          <stop offset="48%" stop-color="#ff5e7e" />
+          <stop offset="100%" stop-color="#ffd166" />
+        </linearGradient>
+
+        <!-- Back-lit subtle paper glow -->
+        <radialGradient id="centerGlow" cx="50%" cy="50%" r="55%">
+          <stop offset="0%" stop-color="#fff9db" stop-opacity="0.35" />
+          <stop offset="100%" stop-color="#000000" stop-opacity="0.14" />
+        </radialGradient>
+
+        <!-- Bun golden gradient -->
+        <linearGradient id="bunGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#ffbe42" />
+          <stop offset="65%" stop-color="#f59e0b" />
+          <stop offset="100%" stop-color="#d97706" />
+        </linearGradient>
+
+        <!-- Halftone dots (cyan) -->
+        <pattern id="dotsCyan" width="18" height="18" patternUnits="userSpaceOnUse">
+          <circle cx="4.5" cy="4.5" r="3.4" fill="#05d9e8" opacity="0.34" />
+          <circle cx="13.5" cy="13.5" r="3.4" fill="#05d9e8" opacity="0.34" />
+        </pattern>
+
+        <!-- Halftone dots (crimson) -->
+        <pattern id="dotsRed" width="14" height="14" patternUnits="userSpaceOnUse">
+          <circle cx="3.5" cy="3.5" r="3.2" fill="#b91c1c" opacity="0.4" />
+          <circle cx="10.5" cy="10.5" r="3.2" fill="#b91c1c" opacity="0.4" />
+        </pattern>
+
+        <!-- Patty grill halftone -->
+        <pattern id="pattyDots" width="12" height="12" patternUnits="userSpaceOnUse">
+          <circle cx="3" cy="3" r="2.5" fill="#27120b" opacity="0.55" />
+          <circle cx="9" cy="9" r="2.5" fill="#27120b" opacity="0.55" />
+        </pattern>
+
+        <!-- Reusable Molar Tooth Seed -->
+        <g id="toothMolar">
+          <ellipse cx="0" cy="7" rx="14" ry="6" fill="#7c2d12" opacity="0.45" />
+          <path d="M -12,-5 C -13,-14 -5,-16 0,-12 C 5,-16 13,-14 12,-5 C 12,3 10,12 6,13 C 3,13 2,7 0,7 C -2,7 -3,13 -6,13 C -10,12 -12,3 -12,-5 Z"
+                fill="#fffdf7" stroke="#111111" stroke-width="2.8" stroke-linejoin="round" />
+          <path d="M -6,-10 Q 0,-7 6,-10" fill="none" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round" />
+          <circle cx="-5" cy="-6" r="2.2" fill="#ffffff" />
+        </g>
+
+        <!-- Reusable Incisor Tooth Seed -->
+        <g id="toothIncisor">
+          <ellipse cx="0" cy="8" rx="11" ry="5" fill="#7c2d12" opacity="0.45" />
+          <path d="M -9,-10 Q 0,-13 9,-10 L 8,5 Q 5,13 0,13 Q -5,13 -8,5 Z"
+                fill="#fffdf7" stroke="#111111" stroke-width="2.8" stroke-linejoin="round" />
+          <path d="M -4,-7 L -4,2" stroke="#e2e8f0" stroke-width="2.4" stroke-linecap="round" />
+        </g>
+
+        <clipPath id="topBunClip">
+          <path d="M 225,845 C 225,605 855,605 855,845 Z" />
+        </clipPath>
+      </defs>
+
+      <!-- FULL-BLEED BACKGROUND -->
+      <rect width="1080" height="1920" fill="url(#bgGrad)" />
+      <rect width="1080" height="1920" fill="url(#dotsCyan)" />
+
+      <!-- Pop-art mint starburst halo behind the burger -->
+      <polygon fill="#05d9e8" stroke="#111111" stroke-width="10" stroke-linejoin="round"
+               points="540,515 595,620 715,540 718,665 860,625 810,745 960,750 865,845 995,900 870,960 965,1055 820,1065 875,1190 735,1145 735,1275 615,1190 565,1310 505,1190 390,1275 390,1145 245,1190 300,1065 155,1055 250,960 125,900 255,845 160,750 310,745 260,625 402,665 405,540 525,620" />
+      <circle cx="540" cy="915" r="320" fill="#fff3b0" stroke="#111111" stroke-width="8" />
+
+      <!-- TOP HEADLINE -->
+      <rect x="0" y="72" width="1080" height="54" fill="#111111" />
+      <text x="540" y="108" text-anchor="middle" fill="#05d9e8"
+            font-family="'Courier New', monospace" font-weight="700" font-size="24" letter-spacing="4">
+        LIMITED TIME ONLY — WHILE MEMORIES LAST
+      </text>
+
+      <!-- Stacked pop-art headline with offset black drop shadow -->
+      <g font-family="'Impact', 'Arial Black', sans-serif" font-weight="900" text-anchor="middle">
+        <text x="548" y="268" fill="#111111" font-size="122" letter-spacing="3">TASTES LIKE</text>
+        <text x="540" y="260" fill="#fffdf7" stroke="#111111" stroke-width="5" font-size="122" letter-spacing="3">TASTES LIKE</text>
+
+        <text x="548" y="388" fill="#111111" font-size="122" letter-spacing="3">YOU REMEMBER</text>
+        <text x="540" y="380" fill="#ffd166" stroke="#111111" stroke-width="5" font-size="122" letter-spacing="3">YOU REMEMBER</text>
+
+        <text x="548" y="508" fill="#111111" font-size="126" letter-spacing="3">BEING HAPPY.</text>
+        <text x="540" y="500" fill="#05d9e8" stroke="#111111" stroke-width="5" font-size="126" letter-spacing="3">BEING HAPPY.</text>
+      </g>
+
+      <!-- CENTRAL POP-ART BURGER (WITH HUMAN TEETH SESAME SEEDS) -->
+      <g transform="rotate(-3 540 935)">
+        <!-- Drop shadow under burger -->
+        <ellipse cx="545" cy="1195" rx="310" ry="42" fill="#111111" opacity="0.28" />
+
+        <!-- Bottom Bun -->
+        <path d="M 248,1070 L 832,1070 C 832,1158 760,1185 540,1185 C 320,1185 248,1158 248,1070 Z"
+              fill="url(#bunGrad)" stroke="#111111" stroke-width="10" stroke-linejoin="round" />
+        <path d="M 285,1140 Q 540,1170 795,1140" fill="none" stroke="#92400e" stroke-width="6" opacity="0.4" />
+
+        <!-- Bottom Patty -->
+        <rect x="225" y="1008" width="630" height="68" rx="32" fill="#5c2414" stroke="#111111" stroke-width="10" />
+        <rect x="225" y="1008" width="630" height="68" rx="32" fill="url(#pattyDots)" />
+
+        <!-- Melted Cheese Slice 2 -->
+        <path d="M 220,995 L 860,995 L 845,1030 L 765,1020 L 710,1075 L 650,1018 L 535,1022 L 465,1082 L 405,1018 L 285,1030 Z"
+              fill="#ffe600" stroke="#111111" stroke-width="9" stroke-linejoin="round" />
+
+        <!-- Top Patty -->
+        <rect x="232" y="932" width="616" height="68" rx="32" fill="#6d2b18" stroke="#111111" stroke-width="10" />
+        <rect x="232" y="932" width="616" height="68" rx="32" fill="url(#pattyDots)" />
+
+        <!-- Melted Cheese Slice 1 + Ketchup drip -->
+        <path d="M 218,918 L 862,918 L 835,958 L 735,942 L 665,1005 L 595,940 L 440,946 L 368,1012 L 305,944 L 235,956 Z"
+              fill="#ffe600" stroke="#111111" stroke-width="9" stroke-linejoin="round" />
+        <!-- Glossy crimson sauce drips -->
+        <path d="M 290,916 Q 320,916 330,965 Q 338,996 355,996 Q 372,996 376,955 Q 382,916 420,916 Z"
+              fill="#ef233c" stroke="#111111" stroke-width="7" />
+        <path d="M 680,916 Q 710,916 718,950 Q 724,974 738,974 Q 752,974 756,942 Q 762,916 792,916 Z"
+              fill="#ef233c" stroke="#111111" stroke-width="7" />
+
+        <!-- Neon Pop-Art Lettuce -->
+        <path d="M 205,882 Q 235,840 285,872 Q 335,832 390,874 Q 445,830 500,872 Q 555,832 610,874 Q 665,832 720,874 Q 775,834 825,872 Q 875,840 880,886 Q 855,926 795,914 Q 740,938 680,910 Q 615,938 555,912 Q 490,938 430,912 Q 365,938 305,912 Q 240,932 205,882 Z"
+              fill="#38ef7d" stroke="#111111" stroke-width="9" stroke-linejoin="round" />
+
+        <!-- Tomato slices peeking -->
+        <path d="M 255,862 L 485,862 L 485,884 L 255,884 Z" fill="#ef233c" stroke="#111111" stroke-width="7" />
+        <path d="M 595,862 L 825,862 L 825,884 L 595,884 Z" fill="#ef233c" stroke="#111111" stroke-width="7" />
+
+        <!-- TOP BUN -->
+        <path d="M 225,855 C 225,605 855,605 855,855 Z"
+              fill="url(#bunGrad)" stroke="#111111" stroke-width="10" stroke-linejoin="round" />
+
+        <!-- Halftone shading on right side of top bun + glossy highlight on left -->
+        <g clip-path="url(#topBunClip)">
+          <path d="M 620,590 C 780,620 885,715 885,860 L 650,860 C 720,760 700,660 620,590 Z"
+                fill="url(#dotsRed)" />
+          <ellipse cx="385" cy="705" rx="95" ry="28" transform="rotate(-18 385 705)" fill="#fffbeb" opacity="0.52" />
+        </g>
+
+        <!-- HUMAN TEETH AS SESAME SEEDS -->
+        <use href="#toothMolar"   transform="translate(345, 765) rotate(-24) scale(1.25)" />
+        <use href="#toothIncisor" transform="translate(425, 705) rotate(14) scale(1.2)" />
+        <use href="#toothMolar"   transform="translate(520, 680) rotate(-6) scale(1.3)" />
+        <use href="#toothIncisor" transform="translate(625, 698) rotate(22) scale(1.2)" />
+        <use href="#toothMolar"   transform="translate(715, 750) rotate(32) scale(1.22)" />
+
+        <use href="#toothIncisor" transform="translate(290, 812) rotate(-38) scale(1.15)" />
+        <use href="#toothMolar"   transform="translate(415, 788) rotate(172) scale(1.24)" />
+        <use href="#toothIncisor" transform="translate(510, 752) rotate(-14) scale(1.22)" />
+        <use href="#toothMolar"   transform="translate(605, 775) rotate(18) scale(1.28)" />
+        <use href="#toothIncisor" transform="translate(705, 815) rotate(-160) scale(1.18)" />
+        <use href="#toothMolar"   transform="translate(780, 812) rotate(42) scale(1.12)" />
+        <use href="#toothIncisor" transform="translate(465, 818) rotate(8) scale(1.15)" />
+        <use href="#toothMolar"   transform="translate(565, 822) rotate(-15) scale(1.2)" />
+      </g>
+
+      <!-- DARK-HUMOR CALLOUT STARBURST -->
+      <g transform="translate(868, 635) rotate(11)">
+        <polygon fill="#ffe600" stroke="#111111" stroke-width="7"
+                 points="0,-105 26,-62 74,-82 60,-32 108,-16 68,18 96,64 46,60 38,108 0,74 -38,108 -46,60 -96,64 -68,18 -108,-16 -60,-32 -74,-82 -26,-62" />
+        <text x="0" y="-12" text-anchor="middle" fill="#111111"
+              font-family="'Impact', 'Arial Black', sans-serif" font-size="28" letter-spacing="1">NOW WITH</text>
+        <text x="0" y="25" text-anchor="middle" fill="#ff2a6d"
+              font-family="'Impact', 'Arial Black', sans-serif" font-size="33" letter-spacing="1">EXTRA CRUNCH!</text>
+      </g>
+
+      <!-- LOWER BRAND & TAGLINE -->
+      <g transform="rotate(-1.8 540 1440)">
+        <!-- Hard shadow -->
+        <rect x="134" y="1338" width="824" height="175" fill="#111111" />
+        <!-- Main bright banner -->
+        <rect x="120" y="1324" width="824" height="175" fill="#fffdf7" stroke="#111111" stroke-width="9" />
+        <text x="532" y="1420" text-anchor="middle" fill="#ff2a6d" stroke="#111111" stroke-width="3"
+              font-family="'Impact', 'Arial Black', sans-serif" font-size="104" letter-spacing="6">
+          JOYBITE™
+        </text>
+        <text x="532" y="1474" text-anchor="middle" fill="#111111"
+              font-family="'Arial Black', sans-serif" font-weight="900" font-size="27" letter-spacing="3">
+          SERVING YOU SINCE BEFORE YOU WERE TIRED
+        </text>
+      </g>
+
+      <!-- SUB-TAGLINE -->
+      <rect x="120" y="1560" width="840" height="72" fill="#111111" />
+      <text x="540" y="1607" text-anchor="middle" fill="#ffd166"
+            font-family="'Arial Black', sans-serif" font-weight="900" font-size="31" letter-spacing="2.2">
+        ORDER NOW. FORGET WHY YOU CAME IN.
+      </text>
+
+      <!-- FINE-PRINT DISCLAIMER (edge-to-edge strip at bottom) -->
+      <rect x="0" y="1750" width="1080" height="170" fill="#111111" />
+      <text x="540" y="1802" text-anchor="middle" fill="#fffdf7"
+            font-family="'Courier New', monospace" font-weight="700" font-size="20">
+        *Side effects include nostalgia for childhoods you did not have,
+      </text>
+      <text x="540" y="1836" text-anchor="middle" fill="#fffdf7"
+            font-family="'Courier New', monospace" font-weight="700" font-size="20">
+        mild enamel envy, and prolonged staring at drive-thru menus.
+      </text>
+      <text x="540" y="1882" text-anchor="middle" fill="#05d9e8"
+            font-family="'Courier New', monospace" font-weight="700" font-size="18" letter-spacing="2">
+        DO NOT COUNT THE SEEDS. DO NOT ASK WHOSE THEY WERE.
+      </text>
+
+      <!-- Subtle back-lit diffusion across poster -->
+      <rect width="1080" height="1920" fill="url(#centerGlow)" pointer-events="none" />
+    </svg>
+  </div>
+
+  <script>
+
+  </script>
+</body>
+</html>

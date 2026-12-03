@@ -1,0 +1,699 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0a0c10" />
+    <title>Model Vault — GLB Viewer</title>
+    <meta
+      name="description"
+      content="A local 3D viewer for every GLB asset in the repository. Orbit, inspect, and play animations."
+    />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧊</text></svg>" />
+    <link rel="stylesheet" href="styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./vendor/three/three.module.js",
+          "three/addons/": "./vendor/three/addons/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <!-- Icon sprite -->
+    <svg class="sprite" aria-hidden="true">
+      <symbol id="i-cube" viewBox="0 0 24 24">
+        <path d="M12 2.6 21 7.5v9L12 21.4 3 16.5v-9L12 2.6Z" />
+        <path d="m3.3 7.4 8.7 4.8 8.7-4.8M12 12.2v9" />
+      </symbol>
+      <symbol id="i-search" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="6.5" />
+        <path d="m16 16 4.5 4.5" />
+      </symbol>
+      <symbol id="i-rotate" viewBox="0 0 24 24">
+        <path d="M20 11a8 8 0 1 0-2.3 6.3" />
+        <path d="M20 4v7h-7" />
+      </symbol>
+      <symbol id="i-wire" viewBox="0 0 24 24">
+        <path d="M12 2.8 21 7.7v8.6l-9 4.9-9-4.9V7.7l9-4.9Z" />
+        <path d="M3.4 7.7 12 12.4l8.6-4.7M12 12.4V21M7.7 5.2l8.6 4.7v9.2" />
+      </symbol>
+      <symbol id="i-grid" viewBox="0 0 24 24">
+        <path d="M3 3h18v18H3zM9 3v18M15 3v18M3 9h18M3 15h18" />
+      </symbol>
+      <symbol id="i-reset" viewBox="0 0 24 24">
+        <path d="M4 10V4h6M20 14v6h-6" />
+        <path d="M4.5 8.5A8.5 8.5 0 0 1 19 6M19.5 15.5A8.5 8.5 0 0 1 5 18" />
+      </symbol>
+      <symbol id="i-expand" viewBox="0 0 24 24">
+        <path d="M4 9V4h5M20 15v5h-5M15 4h5v5M9 20H4v-5" />
+      </symbol>
+      <symbol id="i-download" viewBox="0 0 24 24">
+        <path d="M12 3v12M7 10l5 5 5-5M4 19v2h16v-2" />
+      </symbol>
+      <symbol id="i-play" viewBox="0 0 24 24">
+        <path d="M7 4.5 19.5 12 7 19.5v-15Z" fill="currentColor" stroke="none" />
+      </symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24">
+        <path d="M7 4.5h3.5v15H7zM13.5 4.5H17v15h-3.5z" fill="currentColor" stroke="none" />
+      </symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24">
+        <path d="M4 7h16M4 12h16M4 17h16" />
+      </symbol>
+      <symbol id="i-close" viewBox="0 0 24 24">
+        <path d="m6 6 12 12M18 6 6 18" />
+      </symbol>
+      <symbol id="i-upload" viewBox="0 0 24 24">
+        <path d="M12 16V4M7 9l5-5 5 5M4 20h16" />
+      </symbol>
+      <symbol id="i-mouse" viewBox="0 0 24 24">
+        <rect x="7" y="2.5" width="10" height="19" rx="5" />
+        <path d="M12 6v3" />
+      </symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24">
+        <path d="m8 10 4 4 4-4" />
+      </symbol>
+      <symbol id="i-edit" viewBox="0 0 24 24">
+        <path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+      </symbol>
+      <symbol id="i-cursor" viewBox="0 0 24 24">
+        <path d="m5 3 14 9-6.2 1.6L10 20 5 3Z" />
+      </symbol>
+      <symbol id="i-move" viewBox="0 0 24 24">
+        <path d="M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3" />
+      </symbol>
+      <symbol id="i-gizmo-rot" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="7.5" />
+        <path d="M12 4.5v3M19.5 12h-3M12 16.5v3M4.5 12h3" />
+      </symbol>
+      <symbol id="i-scale" viewBox="0 0 24 24">
+        <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+      </symbol>
+      <symbol id="i-undo" viewBox="0 0 24 24">
+        <path d="M9 14 4 9l5-5" />
+        <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
+      </symbol>
+      <symbol id="i-redo" viewBox="0 0 24 24">
+        <path d="m15 14 5-5-5-5" />
+        <path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13" />
+      </symbol>
+      <symbol id="i-eye" viewBox="0 0 24 24">
+        <path d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12Z" />
+        <circle cx="12" cy="12" r="2.8" />
+      </symbol>
+      <symbol id="i-eye-off" viewBox="0 0 24 24">
+        <path d="M3 3l18 18M10.6 5.7A9.7 9.7 0 0 1 12 5.5c6.2 0 10 6.5 10 6.5a17 17 0 0 1-4.1 4.6M6.5 6.8C3.8 8.7 2 12 2 12s3.8 6.5 10 6.5c1.5 0 2.9-.3 4.2-.9" />
+      </symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24">
+        <rect x="9" y="9" width="11" height="11" rx="2" />
+        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+      </symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24">
+        <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-13M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3" />
+      </symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24">
+        <rect x="5" y="11" width="14" height="10" rx="2" />
+        <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+      </symbol>
+      <symbol id="i-bone" viewBox="0 0 24 24">
+        <path d="M17.5 4a2.5 2.5 0 0 1 2.4 3.2 2.5 2.5 0 0 1-1.9 3.2L10.4 18a2.5 2.5 0 0 1-3.2 1.9A2.5 2.5 0 0 1 4 17.5a2.5 2.5 0 0 1 2.1-2.5L13.7 7.4A2.5 2.5 0 0 1 17.5 4Z" />
+      </symbol>
+    </svg>
+
+    <div class="app" id="app">
+      <aside class="sidebar" id="sidebar">
+        <header class="brand">
+          <div class="brand-mark">
+            <svg><use href="#i-cube" /></svg>
+          </div>
+          <div class="brand-text">
+            <h1>Model Vault</h1>
+            <p><span id="assetCount">21</span> GLB assets · local</p>
+          </div>
+          <button class="icon-btn sidebar-close" id="sidebarClose" aria-label="Close library">
+            <svg><use href="#i-close" /></svg>
+          </button>
+        </header>
+
+        <div class="search-wrap">
+          <svg class="search-icon"><use href="#i-search" /></svg>
+          <input
+            id="search"
+            type="search"
+            placeholder="Search models…"
+            autocomplete="off"
+            spellcheck="false"
+            aria-label="Search models"
+          />
+          <kbd>/</kbd>
+        </div>
+
+        <div class="filters" id="filters" role="tablist" aria-label="Filter by category"></div>
+
+        <div class="list-head">
+          <span id="resultLabel">All assets</span>
+          <span class="list-count" id="resultCount"></span>
+        </div>
+
+        <div class="model-list" id="modelList"></div>
+
+        <footer class="sidebar-foot">
+          <div class="drop-hint">
+            <svg><use href="#i-upload" /></svg>
+            <span>Drop a <b>.glb</b> anywhere to preview it</span>
+          </div>
+          <a class="repo-link" href="README.md" target="_blank" rel="noreferrer">Viewer guide</a>
+        </footer>
+      </aside>
+
+      <div class="scrim" id="scrim"></div>
+
+      <main class="stage" id="stage">
+        <div class="backdrop"></div>
+        <canvas id="canvas" aria-label="3D model viewport"></canvas>
+
+        <div class="topbar">
+          <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open library">
+            <svg><use href="#i-menu" /></svg>
+          </button>
+          <div class="model-heading">
+            <div class="eyebrow">
+              <span id="modelCategory">Vehicles</span>
+              <span class="dot"></span>
+              <span id="modelFile" class="mono">model.glb</span>
+            </div>
+            <h2 id="modelName">Loading…</h2>
+          </div>
+          <div class="topbar-spacer"></div>
+          <div class="toolbar" role="toolbar" aria-label="Viewer controls">
+            <button class="icon-btn" id="btnReset" data-tip="Frame model (F)" aria-label="Frame model">
+              <svg><use href="#i-reset" /></svg>
+            </button>
+            <button class="icon-btn" id="btnRotate" data-tip="Auto-rotate (R)" aria-label="Toggle auto-rotate" aria-pressed="false">
+              <svg><use href="#i-rotate" /></svg>
+            </button>
+            <button class="icon-btn" id="btnWire" data-tip="Wireframe (W)" aria-label="Toggle wireframe" aria-pressed="false">
+              <svg><use href="#i-wire" /></svg>
+            </button>
+            <button class="icon-btn" id="btnGrid" data-tip="Ground grid (G)" aria-label="Toggle grid" aria-pressed="true">
+              <svg><use href="#i-grid" /></svg>
+            </button>
+            <span class="toolbar-divider"></span>
+            <button class="icon-btn" id="btnEdit" data-tip="Model Studio (E)" aria-label="Toggle Model Studio" aria-pressed="true">
+              <svg><use href="#i-edit" /></svg>
+            </button>
+            <button class="icon-btn" id="btnDownload" data-tip="Download / Export GLB" aria-label="Download model">
+              <svg><use href="#i-download" /></svg>
+            </button>
+            <button class="icon-btn" id="btnFull" data-tip="Fullscreen" aria-label="Toggle fullscreen">
+              <svg><use href="#i-expand" /></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="gizmo-bar" id="gizmoBar" role="toolbar" aria-label="Transform tools">
+          <button class="g-btn active" data-mode="select" title="Select / Orbit (1)">
+            <svg><use href="#i-cursor" /></svg>
+            <span>Select</span>
+          </button>
+          <button class="g-btn" data-mode="translate" title="Move (2)">
+            <svg><use href="#i-move" /></svg>
+            <span>Move</span>
+          </button>
+          <button class="g-btn" data-mode="rotate" title="Rotate (3)">
+            <svg><use href="#i-gizmo-rot" /></svg>
+            <span>Rotate</span>
+          </button>
+          <button class="g-btn" data-mode="scale" title="Scale (4)">
+            <svg><use href="#i-scale" /></svg>
+            <span>Scale</span>
+          </button>
+          <span class="g-sep"></span>
+          <button class="g-btn g-text" id="btnSpace" title="Toggle Local / World space" aria-pressed="false">Local</button>
+          <button class="g-btn g-text" id="btnSnap" title="Toggle Grid / Angle Snap" aria-pressed="false">Snap</button>
+          <span class="g-sep"></span>
+          <button class="g-btn" id="btnUndo" title="Undo (Ctrl+Z)" disabled>
+            <svg><use href="#i-undo" /></svg>
+          </button>
+          <button class="g-btn" id="btnRedo" title="Redo (Ctrl+Shift+Z)" disabled>
+            <svg><use href="#i-redo" /></svg>
+          </button>
+          <div class="sel-chip" id="selChip" hidden>
+            <span id="selName">Whole Model</span>
+            <button id="selClear" title="Deselect" aria-label="Deselect">×</button>
+          </div>
+        </div>
+
+        <div class="stats glass" id="stats" hidden>
+          <div class="stats-head">
+            <span>Mesh statistics</span>
+            <span class="live-dot" title="Rendered live"></span>
+          </div>
+          <dl class="stats-grid">
+            <div><dt>Triangles</dt><dd id="statTris">—</dd></div>
+            <div><dt>Vertices</dt><dd id="statVerts">—</dd></div>
+            <div><dt>Meshes</dt><dd id="statMeshes">—</dd></div>
+            <div><dt>Materials</dt><dd id="statMats">—</dd></div>
+            <div><dt>Textures</dt><dd id="statTex">—</dd></div>
+            <div><dt>Bones</dt><dd id="statBones">—</dd></div>
+            <div><dt>File size</dt><dd id="statSize">—</dd></div>
+            <div><dt>Clips</dt><dd id="statClips">—</dd></div>
+          </dl>
+        </div>
+
+        <div class="anim-panel glass" id="animPanel" hidden>
+          <div class="anim-top">
+            <button class="play-btn" id="btnPlay" aria-label="Pause animation">
+              <svg class="icon-play"><use href="#i-play" /></svg>
+              <svg class="icon-pause"><use href="#i-pause" /></svg>
+            </button>
+            <div class="anim-meta">
+              <span class="anim-label">Animation</span>
+              <div class="anim-select-wrap" id="clipWrap">
+                <select id="clipSelect" aria-label="Animation clip"></select>
+                <svg class="chev"><use href="#i-chevron" /></svg>
+              </div>
+            </div>
+            <label class="speed">
+              <span>Speed</span>
+              <select id="speedSelect" aria-label="Playback speed">
+                <option value="0.25">0.25×</option>
+                <option value="0.5">0.5×</option>
+                <option value="1" selected>1×</option>
+                <option value="1.5">1.5×</option>
+                <option value="2">2×</option>
+              </select>
+            </label>
+          </div>
+          <div class="anim-track">
+            <span id="timeNow" class="mono">0.00</span>
+            <input id="timeline" type="range" min="0" max="1000" value="0" step="1" aria-label="Animation timeline" />
+            <span id="timeTotal" class="mono">0.00</span>
+          </div>
+        </div>
+
+        <div class="hint" id="hint">
+          <svg><use href="#i-mouse" /></svg>
+          <span><b>Drag</b> to orbit · <b>Scroll</b> to zoom · <b>Right-drag</b> to pan</span>
+        </div>
+
+        <div class="loader" id="loader">
+          <div class="loader-card">
+            <div class="ring"><span id="loadPct">0</span></div>
+            <div class="loader-text">
+              <strong id="loadTitle">Loading model</strong>
+              <span id="loadFile" class="mono">model.glb</span>
+            </div>
+            <div class="load-bar"><i id="loadBar"></i></div>
+          </div>
+        </div>
+
+        <div class="dropzone" id="dropzone">
+          <div class="dropzone-card">
+            <svg><use href="#i-upload" /></svg>
+            <strong>Drop to preview</strong>
+            <span>Release a .glb file to load it locally</span>
+          </div>
+        </div>
+
+        <div class="toast" id="toast" role="status" aria-live="polite"></div>
+      </main>
+
+      <aside class="editor-panel" id="editorPanel" aria-label="Model Studio">
+        <header class="ed-head">
+          <div class="ed-title">
+            <h3>Model Studio</h3>
+            <span class="ed-badge" id="editedBadge" hidden>Modified</span>
+          </div>
+          <div class="ed-head-actions">
+            <button class="ed-mini-btn" id="btnResetAll" title="Restore original model">Reset</button>
+            <button class="ed-mini-btn primary" id="btnExportHeader" title="Export edited GLB">Export</button>
+            <button class="icon-btn ed-close" id="editorClose" aria-label="Close editor">
+              <svg><use href="#i-close" /></svg>
+            </button>
+          </div>
+        </header>
+
+        <div class="ed-tabs" role="tablist">
+          <button class="ed-tab active" data-tab="transform" role="tab">Transform</button>
+          <button class="ed-tab" data-tab="material" role="tab">Material</button>
+          <button class="ed-tab" data-tab="rig" role="tab">Rig &amp; Anim</button>
+          <button class="ed-tab" data-tab="optimize" role="tab">Optimize</button>
+        </div>
+
+        <div class="ed-body">
+          <!-- TAB 1: TRANSFORM & PARTS -->
+          <section class="ed-pane" data-pane="transform">
+            <div class="ed-sec">
+              <div class="ed-sec-head">
+                <span>Parts &amp; Hierarchy</span>
+                <span class="ed-hint">Click mesh in 3D</span>
+              </div>
+              <div class="outliner-list" id="outlinerList"></div>
+            </div>
+
+            <div class="ed-sec">
+              <div class="ed-sec-head"><span>Add Primitive Part</span></div>
+              <div class="kitbash-row">
+                <button class="ed-chip" data-prim="box">+ Box</button>
+                <button class="ed-chip" data-prim="sphere">+ Sphere</button>
+                <button class="ed-chip" data-prim="cylinder">+ Cylinder</button>
+                <button class="ed-chip" data-prim="cone">+ Cone</button>
+                <button class="ed-chip" data-prim="torus">+ Torus</button>
+              </div>
+            </div>
+
+            <div class="ed-sec">
+              <div class="ed-sec-head">
+                <span>Transform</span>
+                <span class="ed-target mono" id="txTargetLabel">Whole Model</span>
+              </div>
+
+              <div class="vec-group">
+                <label class="vec-label">Position</label>
+                <div class="vec3-grid">
+                  <label class="num-field"><i class="ax x">X</i><input id="posX" type="number" step="0.01" /></label>
+                  <label class="num-field"><i class="ax y">Y</i><input id="posY" type="number" step="0.01" /></label>
+                  <label class="num-field"><i class="ax z">Z</i><input id="posZ" type="number" step="0.01" /></label>
+                </div>
+              </div>
+
+              <div class="vec-group">
+                <label class="vec-label">Rotation (°)</label>
+                <div class="vec3-grid">
+                  <label class="num-field"><i class="ax x">X</i><input id="rotX" type="number" step="1" /></label>
+                  <label class="num-field"><i class="ax y">Y</i><input id="rotY" type="number" step="1" /></label>
+                  <label class="num-field"><i class="ax z">Z</i><input id="rotZ" type="number" step="1" /></label>
+                </div>
+              </div>
+
+              <div class="vec-group">
+                <div class="vec-label-row">
+                  <label class="vec-label">Scale</label>
+                  <button class="lock-btn" id="btnUniformScale" aria-pressed="true" title="Lock uniform scale">
+                    <svg><use href="#i-lock" /></svg>
+                    <span>Uniform</span>
+                  </button>
+                </div>
+                <div class="vec3-grid">
+                  <label class="num-field"><i class="ax x">X</i><input id="sclX" type="number" step="0.05" /></label>
+                  <label class="num-field"><i class="ax y">Y</i><input id="sclY" type="number" step="0.05" /></label>
+                  <label class="num-field"><i class="ax z">Z</i><input id="sclZ" type="number" step="0.05" /></label>
+                </div>
+              </div>
+
+              <div class="ed-btn-grid">
+                <button class="ed-chip" id="btnGround">Sit on Ground</button>
+                <button class="ed-chip" id="btnCenterXZ">Center XZ</button>
+                <button class="ed-chip" id="btnMirrorX">Mirror X</button>
+                <button class="ed-chip" id="btnResetTx">Reset Transform</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- TAB 2: MATERIAL & LIGHTING -->
+          <section class="ed-pane" data-pane="material" hidden>
+            <div class="ed-sec">
+              <div class="ed-sec-head">
+                <span>Active Material</span>
+                <span class="ed-note" id="matSharedNote" hidden>Shared</span>
+              </div>
+              <div class="mat-slot-row">
+                <select id="matSelect" class="ed-select" aria-label="Select material"></select>
+                <button class="ed-mini-btn" id="btnIsolateMat" hidden title="Clone material for selected part only">Isolate</button>
+              </div>
+            </div>
+
+            <div class="ed-sec">
+              <div class="ed-sec-head"><span>Surface Presets</span></div>
+              <div class="preset-grid" id="presetGrid"></div>
+            </div>
+
+            <div class="ed-sec">
+              <div class="ed-sec-head"><span>Properties</span></div>
+
+              <div class="prop-row">
+                <span>Base Color</span>
+                <div class="color-combo">
+                  <input id="matColor" type="color" value="#ffffff" aria-label="Base color" />
+                  <input id="matColorHex" type="text" class="mono hex-inp" value="#ffffff" maxlength="7" aria-label="Base color hex" />
+                </div>
+              </div>
+
+              <label class="check-row" id="matUseTexWrap">
+                <input id="matUseTex" type="checkbox" checked />
+                <span>Use embedded color texture</span>
+              </label>
+
+              <div class="slider-row">
+                <div class="slider-head"><span>Roughness</span><span class="mono" id="matRoughVal">0.50</span></div>
+                <input id="matRough" type="range" min="0" max="1" step="0.01" value="0.5" />
+              </div>
+
+              <div class="slider-row">
+                <div class="slider-head"><span>Metalness</span><span class="mono" id="matMetalVal">0.00</span></div>
+                <input id="matMetal" type="range" min="0" max="1" step="0.01" value="0" />
+              </div>
+
+              <div class="slider-row">
+                <div class="slider-head"><span>Opacity</span><span class="mono" id="matOpacityVal">1.00</span></div>
+                <input id="matOpacity" type="range" min="0.05" max="1" step="0.01" value="1" />
+              </div>
+
+              <div class="prop-row">
+                <span>Emissive</span>
+                <input id="matEmissive" type="color" value="#000000" aria-label="Emissive color" />
+              </div>
+
+              <div class="slider-row">
+                <div class="slider-head"><span>Emissive Glow</span><span class="mono" id="matEmissiveIntVal">0.00</span></div>
+                <input id="matEmissiveInt" type="range" min="0" max="3" step="0.05" value="0" />
+              </div>
+
+              <div class="check-grid">
+                <label class="check-row"><input id="matFlat" type="checkbox" /><span>Flat Shading</span></label>
+                <label class="check-row"><input id="matDouble" type="checkbox" /><span>Double-Sided</span></label>
+              </div>
+
+              <button class="ed-btn subtle" id="btnApplyMatAll">Apply Material to All Parts</button>
+            </div>
+
+            <div class="ed-sec">
+              <div class="ed-sec-head"><span>Studio Lighting</span></div>
+              <div class="slider-row">
+                <div class="slider-head"><span>Exposure</span><span class="mono" id="litExposureVal">1.06</span></div>
+                <input id="litExposure" type="range" min="0.4" max="2.2" step="0.02" value="1.06" />
+              </div>
+              <div class="slider-row">
+                <div class="slider-head"><span>Env Reflection</span><span class="mono" id="litEnvVal">0.75</span></div>
+                <input id="litEnv" type="range" min="0" max="1.6" step="0.02" value="0.75" />
+              </div>
+              <div class="slider-row">
+                <div class="slider-head"><span>Key Light Angle</span><span class="mono" id="litAngleVal">45°</span></div>
+                <input id="litAngle" type="range" min="0" max="360" step="1" value="45" />
+              </div>
+            </div>
+          </section>
+
+          <!-- TAB 3: RIG & ANIMATE -->
+          <section class="ed-pane" data-pane="rig" hidden>
+            <div class="compare-card rig-status-card">
+              <div class="compare-head">
+                <span>Skeleton &amp; Animation</span>
+                <span class="savings-badge" id="rigStatusBadge">Unrigged</span>
+              </div>
+              <dl class="compare-grid">
+                <div><dt>Bones</dt><dd class="mono" id="rigBoneCount">0</dd></div>
+                <div><dt>Clips</dt><dd class="mono" id="rigClipCount">0</dd></div>
+              </dl>
+              <div class="rig-overlay-row">
+                <label class="check-row"><input id="rigShowSkeleton" type="checkbox" checked /><span>Show Skeleton Overlay</span></label>
+                <div class="ed-btn-grid">
+                  <button class="ed-chip" id="btnRigResetPose" disabled>Reset Pose</button>
+                  <button class="ed-chip" id="btnUnrig" disabled>Unrig</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="ed-sec">
+              <div class="ed-sec-head"><span>Auto-Rig Generator</span></div>
+              <div class="prop-row">
+                <span>Rig Template</span>
+                <select id="rigPreset" class="ed-select compact">
+                  <option value="auto" selected>Auto-Detect Best Rig</option>
+                  <option value="humanoid">Humanoid (Biped)</option>
+                  <option value="quadruped">Quadruped (Creature)</option>
+                  <option value="avian">Avian (Wings)</option>
+                  <option value="vehicle">Vehicle (Wheels)</option>
+                  <option value="chain">Spine / Multi-Joint</option>
+                </select>
+              </div>
+              <div class="prop-row">
+                <span>Skin Binding</span>
+                <select id="rigSkinMode" class="ed-select compact">
+                  <option value="smooth" selected>Smooth Envelope</option>
+                  <option value="rigid">Rigid Parts</option>
+                </select>
+              </div>
+              <div class="slider-row">
+                <div class="slider-head"><span>Blend Softness</span><span class="mono" id="rigSoftnessVal">0.60</span></div>
+                <input id="rigSoftness" type="range" min="0.1" max="1" step="0.05" value="0.6" />
+              </div>
+              <div class="ed-btn-grid">
+                <button class="ed-btn primary" id="btnAutoRig">Auto-Rig Model</button>
+                <button class="ed-btn subtle" id="btnRebindRig" disabled>Re-bind Weights</button>
+              </div>
+            </div>
+
+            <div class="ed-sec">
+              <div class="ed-sec-head">
+                <span>Joints &amp; Bones</span>
+                <span class="ed-hint">Click joint in 3D</span>
+              </div>
+              <div class="outliner-list bone-list" id="boneList">
+                <div class="empty-list compact">No skeleton yet. Run Auto-Rig above.</div>
+              </div>
+            </div>
+
+            <div class="ed-sec">
+              <div class="ed-sec-head"><span>Procedural Animator</span></div>
+              <div class="prop-row">
+                <span>Motion Preset</span>
+                <select id="animPreset" class="ed-select compact">
+                  <option value="idle">Idle / Breathe</option>
+                  <option value="walk" selected>Walk Cycle</option>
+                  <option value="run">Run / Sprint</option>
+                  <option value="wave">Wave Hello</option>
+                  <option value="jump">Jump / Hop</option>
+                  <option value="dance">Dance Groove</option>
+                  <option value="flap">Wing Flap / Fly</option>
+                  <option value="drive">Wheel Drive &amp; Bounce</option>
+                  <option value="turntable">Turntable / Hover</option>
+                </select>
+              </div>
+              <div class="slider-row">
+                <div class="slider-head"><span>Duration</span><span class="mono" id="animGenDurVal">2.0s</span></div>
+                <input id="animGenDur" type="range" min="0.6" max="6.0" step="0.2" value="2.0" />
+              </div>
+              <div class="slider-row">
+                <div class="slider-head"><span>Intensity</span><span class="mono" id="animGenIntVal">100%</span></div>
+                <input id="animGenInt" type="range" min="20" max="200" step="10" value="100" />
+              </div>
+              <button class="ed-btn primary" id="btnGenAnim">Generate Animation Clip</button>
+            </div>
+
+            <div class="ed-sec">
+              <div class="ed-sec-head">
+                <span>Keyframe Sequencer</span>
+                <span class="ed-hint">Pose &amp; record</span>
+              </div>
+              <div class="mat-slot-row kf-clip-row">
+                <select id="kfClipSelect" class="ed-select" aria-label="Edit animation clip"></select>
+                <button class="ed-mini-btn" id="btnNewClip" title="Create blank animation clip">+ New</button>
+                <button class="ed-mini-btn" id="btnDelClip" title="Delete selected clip" disabled>Del</button>
+              </div>
+              <div class="slider-row">
+                <div class="slider-head"><span>Keyframe Time</span><span class="mono" id="kfTimeVal">0.00s</span></div>
+                <input id="kfTime" type="range" min="0" max="2.0" step="0.05" value="0" />
+              </div>
+              <div class="ed-btn-grid">
+                <button class="ed-btn" id="btnKeySel">Key Selected</button>
+                <button class="ed-btn subtle" id="btnKeyAll">Key All Bones</button>
+              </div>
+              <div class="kf-chips" id="kfChips"></div>
+            </div>
+          </section>
+
+          <!-- TAB 4: SIMPLIFY, OPTIMIZE & COMPRESS -->
+          <section class="ed-pane" data-pane="optimize" hidden>
+            <div class="compare-card">
+              <div class="compare-head">
+                <span>Before → After</span>
+                <span class="savings-badge" id="cmpSavingsBadge" hidden>-0%</span>
+              </div>
+              <dl class="compare-grid">
+                <div><dt>Triangles</dt><dd class="mono" id="cmpTris">—</dd></div>
+                <div><dt>Vertices</dt><dd class="mono" id="cmpVerts">—</dd></div>
+                <div><dt>Meshes</dt><dd class="mono" id="cmpMeshes">—</dd></div>
+                <div><dt>GLB Size</dt><dd class="mono" id="cmpSize">—</dd></div>
+              </dl>
+            </div>
+
+            <div class="ed-sec">
+              <div class="ed-sec-head">
+                <span>Simplify (Meshopt Decimate)</span>
+              </div>
+              <div class="slider-row">
+                <div class="slider-head"><span>Target Detail</span><span class="mono" id="simpRatioVal">50%</span></div>
+                <input id="simpRatio" type="range" min="10" max="95" step="5" value="50" />
+              </div>
+              <div class="kitbash-row">
+                <button class="ed-chip" data-simp="75">75%</button>
+                <button class="ed-chip" data-simp="50">50%</button>
+                <button class="ed-chip" data-simp="25">25%</button>
+                <button class="ed-chip" data-simp="10">10%</button>
+              </div>
+              <div class="prop-row">
+                <span>Scope</span>
+                <select id="simpScope" class="ed-select compact">
+                  <option value="all">Entire Model</option>
+                  <option value="selected">Selected Part</option>
+                </select>
+              </div>
+              <button class="ed-btn" id="btnSimplify">Simplify Mesh</button>
+            </div>
+
+            <div class="ed-sec">
+              <div class="ed-sec-head"><span>Optimize Geometry &amp; Scene</span></div>
+              <label class="check-row"><input id="optWeld" type="checkbox" checked /><span>Weld duplicate vertices</span></label>
+              <label class="check-row"><input id="optStrip" type="checkbox" checked /><span>Strip unused UVs / tangents / colors</span></label>
+              <label class="check-row"><input id="optDedupe" type="checkbox" checked /><span>Deduplicate identical materials</span></label>
+              <label class="check-row"><input id="optPrune" type="checkbox" checked /><span>Prune hidden / empty meshes</span></label>
+              <label class="check-row"><input id="optMerge" type="checkbox" /><span>Merge static meshes by material</span></label>
+              <button class="ed-btn" id="btnOptimize">Optimize Geometry</button>
+            </div>
+
+            <div class="ed-sec">
+              <div class="ed-sec-head"><span>Compress &amp; Export</span></div>
+              <div class="prop-row">
+                <span>Max Texture</span>
+                <select id="cmpTexSize" class="ed-select compact">
+                  <option value="0">Original</option>
+                  <option value="1024">1024 px</option>
+                  <option value="512" selected>512 px</option>
+                  <option value="256">256 px</option>
+                  <option value="128">128 px</option>
+                </select>
+              </div>
+              <div class="prop-row">
+                <span>Texture Codec</span>
+                <select id="cmpTexFormat" class="ed-select compact">
+                  <option value="image/webp" selected>WebP (Smallest)</option>
+                  <option value="image/jpeg">JPEG</option>
+                  <option value="image/png">PNG (Lossless)</option>
+                </select>
+              </div>
+              <div class="slider-row">
+                <div class="slider-head"><span>Texture Quality</span><span class="mono" id="cmpTexQualityVal">82%</span></div>
+                <input id="cmpTexQuality" type="range" min="35" max="95" step="1" value="82" />
+              </div>
+              <label class="check-row"><input id="cmpQuantize" type="checkbox" checked /><span>Meshopt &amp; attribute compression (EXT_meshopt)</span></label>
+
+              <div class="ed-btn-grid">
+                <button class="ed-btn" id="btnCompress">Compress &amp; Apply</button>
+                <button class="ed-btn subtle" id="btnMeasureGlb">Measure Size</button>
+              </div>
+              <div class="ed-btn-grid">
+                <button class="ed-btn primary" id="btnExportGlb">Export .GLB</button>
+                <button class="ed-btn subtle" id="btnExportGltf">Export .GLTF</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </aside>
+    </div>
+
+    <script type="module" src="src/main.js"></script>
+  </body>
+</html>

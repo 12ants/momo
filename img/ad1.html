@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Velox™ Ad — Subtle Pop-Art JPG Generator</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #141519;
+      color: #f4f4f5;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px 40px;
+      gap: 18px;
+    }
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    button {
+      appearance: none;
+      border: 2px solid #ff756b;
+      background: #ff756b;
+      color: #18181b;
+      font-weight: 800;
+      font-size: 14px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 12px 22px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+      box-shadow: 0 0 22px rgba(255, 117, 107, 0.28);
+    }
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 30px rgba(255, 117, 107, 0.45);
+    }
+    .hint {
+      font-size: 13px;
+      color: #9ca3af;
+    }
+    .preview-wrap {
+      width: min(460px, 100%);
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.7);
+    }
+    svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="controls">
+    <button id="downloadBtn">Download as .JPG (1080×1920)</button>
+    <span class="hint">Full-bleed subtle mid-century pop-art ad, zero borders</span>
+  </div>
+
+  <div class="preview-wrap">
+    <svg id="adSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920">
+      <defs>
+        <!-- Soft mid-century wall gradient -->
+        <linearGradient id="wallGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#aee8dc" />
+          <stop offset="65%" stop-color="#d8f3dc" />
+          <stop offset="100%" stop-color="#faf3dd" />
+        </linearGradient>
+
+        <!-- Coral tabletop gradient -->
+        <linearGradient id="tableGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#ff756b" />
+          <stop offset="100%" stop-color="#f25c54" />
+        </linearGradient>
+
+        <!-- Sleek chrome body gradient -->
+        <linearGradient id="chromeBody" x1="0" y1="0" x2="1" y2="0.15">
+          <stop offset="0%" stop-color="#94a3b8" />
+          <stop offset="16%" stop-color="#f8fafc" />
+          <stop offset="32%" stop-color="#cbd5e1" />
+          <stop offset="54%" stop-color="#ffffff" />
+          <stop offset="72%" stop-color="#94a3b8" />
+          <stop offset="88%" stop-color="#e2e8f0" />
+          <stop offset="100%" stop-color="#64748b" />
+        </linearGradient>
+
+        <!-- Chrome top rim -->
+        <linearGradient id="chromeTop" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#ffffff" />
+          <stop offset="100%" stop-color="#cbd5e1" />
+        </linearGradient>
+
+        <!-- Golden toast gradient -->
+        <linearGradient id="toastGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#f6bd60" />
+          <stop offset="100%" stop-color="#d97706" />
+        </linearGradient>
+
+        <!-- Subtle Ben-Day halftone (wall) -->
+        <pattern id="wallDots" width="18" height="18" patternUnits="userSpaceOnUse">
+          <circle cx="4.5" cy="4.5" r="2.2" fill="#2a9d8f" opacity="0.14" />
+          <circle cx="13.5" cy="13.5" r="2.2" fill="#2a9d8f" opacity="0.14" />
+        </pattern>
+
+        <!-- Subtle Ben-Day halftone (tabletop shadow) -->
+        <pattern id="tableShadowDots" width="14" height="14" patternUnits="userSpaceOnUse">
+          <circle cx="3.5" cy="3.5" r="2.8" fill="#7f1d1d" opacity="0.22" />
+          <circle cx="10.5" cy="10.5" r="2.8" fill="#7f1d1d" opacity="0.22" />
+        </pattern>
+
+        <!-- Subtle backlit warmth -->
+        <radialGradient id="subtleGlow" cx="50%" cy="48%" r="60%">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.18" />
+          <stop offset="100%" stop-color="#000000" stop-opacity="0.08" />
+        </radialGradient>
+
+        <clipPath id="toasterBodyClip">
+          <rect x="250" y="805" width="580" height="385" rx="82" />
+        </clipPath>
+      </defs>
+
+      <!-- 1. FULL-BLEED BACKGROUND -->
+      <rect x="0" y="0" width="1080" height="1185" fill="url(#wallGrad)" />
+      <rect x="0" y="0" width="1080" height="1185" fill="url(#wallDots)" />
+
+      <!-- Soft pop-art sun circle behind toaster -->
+      <circle cx="540" cy="960" r="340" fill="#ffe5b4" />
+
+      <!-- Tabletop -->
+      <rect x="0" y="1185" width="1080" height="735" fill="url(#tableGrad)" />
+      <line x1="0" y1="1185" x2="1080" y2="1185" stroke="#18181b" stroke-width="5" />
+
+      <!-- Soft diagonal pop-art halftone shadow on tabletop -->
+      <polygon points="275,1205 805,1205 680,1360 110,1360" fill="url(#tableShadowDots)" />
+      <ellipse cx="540" cy="1212" rx="285" ry="22" fill="#7f1d1d" opacity="0.25" />
+
+      <!-- 2. CALM, UNDERSTATED EDITORIAL COPY -->
+      <text x="540" y="152" text-anchor="middle" fill="#18181b" opacity="0.72"
+            font-family="'Helvetica Neue', Arial, sans-serif" font-weight="700" font-size="21" letter-spacing="7">
+        THE NEW MORNING SERIES
+      </text>
+
+      <g fill="#18181b" font-family="'Helvetica Neue', 'Arial Black', Arial, sans-serif" font-weight="900" text-anchor="middle">
+        <text x="540" y="295" font-size="114" letter-spacing="-2">It knows</text>
+        <text x="540" y="410" font-size="114" letter-spacing="-2">when you’re</text>
+        <text x="540" y="525" font-size="114" letter-spacing="-2">awake.</text>
+      </g>
+
+      <text x="540" y="592" text-anchor="middle" fill="#18181b" opacity="0.82"
+            font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="31" letter-spacing="0.5">
+        Perfectly browned, every morning at 6:14.
+      </text>
+
+      <!-- 3. CHROME TOASTER ILLUSTRATION -->
+      <g>
+        <!-- Back Slice of Toast -->
+        <g transform="translate(-38, -24) rotate(-2 540 760)">
+          <path d="M 412,835 L 412,715 C 400,675 435,648 540,648 C 645,648 680,675 668,715 L 668,835 Z"
+                fill="#b45309" stroke="#18181b" stroke-width="6" stroke-linejoin="round" />
+          <path d="M 426,835 L 426,720 C 417,688 446,664 540,664 C 634,664 663,688 654,720 L 654,835 Z"
+                fill="url(#toastGrad)" />
+        </g>
+
+        <!-- Front Slice of Toast with neat square pat of butter -->
+        <g transform="translate(22, 12)">
+          <path d="M 412,835 L 412,715 C 400,675 435,648 540,648 C 645,648 680,675 668,715 L 668,835 Z"
+                fill="#b45309" stroke="#18181b" stroke-width="6" stroke-linejoin="round" />
+          <path d="M 426,835 L 426,720 C 417,688 446,664 540,664 C 634,664 663,688 654,720 L 654,835 Z"
+                fill="url(#toastGrad)" />
+          <!-- Melting butter square -->
+          <rect x="515" y="720" width="52" height="52" rx="6" transform="rotate(9 541 746)"
+                fill="#fde047" stroke="#18181b" stroke-width="4" />
+        </g>
+
+        <!-- Toaster Lever on right side -->
+        <rect x="822" y="925" width="44" height="26" rx="10" fill="#18181b" />
+        <rect x="838" y="920" width="44" height="36" rx="12" fill="#e2e8f0" stroke="#18181b" stroke-width="5" />
+
+        <!-- Toaster Feet -->
+        <path d="M 305,1178 L 355,1178 L 348,1212 L 298,1212 Z" fill="#18181b" />
+        <path d="M 725,1178 L 775,1178 L 782,1212 L 732,1212 Z" fill="#18181b" />
+
+        <!-- Main Chrome Body -->
+        <rect x="250" y="805" width="580" height="385" rx="82"
+              fill="url(#chromeBody)" stroke="#18181b" stroke-width="7" />
+
+        <!-- Reflections inside curved chrome face -->
+        <g clip-path="url(#toasterBodyClip)">
+          <!-- Upper brushed top bevel -->
+          <rect x="250" y="805" width="580" height="48" fill="url(#chromeTop)" opacity="0.7" />
+          <line x1="250" y1="853" x2="830" y2="853" stroke="#64748b" stroke-width="2" opacity="0.5" />
+
+          <!-- Subtle reflected kitchen doorway + motionless figure standing behind -->
+          <g transform="translate(320, 862)">
+            <!-- Reflected pale sunlit doorway warped slightly with the chrome -->
+            <path d="M 10,0 Q 52,-6 94,0 L 90,320 L 14,320 Z" fill="#fef9c3" opacity="0.45" />
+            <!-- Motionless silhouette standing quietly in the doorframe -->
+            <g fill="#334155" opacity="0.48">
+              <!-- Head -->
+              <ellipse cx="52" cy="86" rx="14" ry="18" />
+              <!-- Neck & shoulders -->
+              <path d="M 24,132 Q 52,114 80,132 L 77,232 L 72,320 L 57,320 L 54,238 L 50,238 L 47,320 L 32,320 L 27,232 Z" />
+            </g>
+          </g>
+
+          <!-- Clean vertical chrome specular bands -->
+          <rect x="282" y="805" width="24" height="385" fill="#ffffff" opacity="0.55" />
+          <rect x="448" y="805" width="46" height="385" fill="#ffffff" opacity="0.42" />
+          <rect x="506" y="805" width="12" height="385" fill="#ffffff" opacity="0.65" />
+
+          <!-- Lower coral tabletop reflection along bottom curve of chrome -->
+          <path d="M 250,1135 Q 540,1152 830,1135 L 830,1195 L 250,1195 Z" fill="#ff756b" opacity="0.32" />
+        </g>
+
+        <!-- Black rubber base trim -->
+        <path d="M 272,1165 L 808,1165 C 800,1184 780,1190 755,1190 L 325,1190 C 300,1190 280,1184 272,1165 Z"
+              fill="#18181b" />
+
+        <!-- Subtle engraved control cluster on lower right -->
+        <g transform="translate(650, 995)">
+          <!-- Browning Dial -->
+          <circle cx="52" cy="30" r="28" fill="#e2e8f0" stroke="#18181b" stroke-width="4" />
+          <line x1="52" y1="30" x2="68" y2="16" stroke="#18181b" stroke-width="4" stroke-linecap="round" />
+
+          <!-- Three neat buttons: BAGEL / REHEAT / LISTEN -->
+          <rect x="-25" y="82" width="154" height="24" rx="12" fill="#f8fafc" stroke="#18181b" stroke-width="3" />
+          <text x="52" y="99" text-anchor="middle" fill="#18181b"
+                font-family="'Helvetica Neue', Arial, sans-serif" font-weight="700" font-size="13" letter-spacing="2">
+            BAGEL
+          </text>
+
+          <rect x="-25" y="114" width="154" height="24" rx="12" fill="#f8fafc" stroke="#18181b" stroke-width="3" />
+          <text x="52" y="131" text-anchor="middle" fill="#18181b"
+                font-family="'Helvetica Neue', Arial, sans-serif" font-weight="700" font-size="13" letter-spacing="2">
+            REHEAT
+          </text>
+
+          <rect x="-25" y="146" width="154" height="24" rx="12" fill="#18181b" stroke="#18181b" stroke-width="3" />
+          <text x="45" y="163" text-anchor="middle" fill="#f8fafc"
+                font-family="'Helvetica Neue', Arial, sans-serif" font-weight="700" font-size="13" letter-spacing="2">
+            LISTEN
+          </text>
+          <!-- Tiny active amber/red LED dot -->
+          <circle cx="108" cy="158" r="5.5" fill="#fb7185" />
+          <circle cx="108" cy="158" r="2.2" fill="#fff1f2" />
+        </g>
+
+        <!-- Minimal embossed brand badge on lower left of toaster -->
+        <text x="360" y="1138" text-anchor="middle" fill="#334155" opacity="0.65"
+              font-family="'Helvetica Neue', Arial, sans-serif" font-weight="800" font-size="18" letter-spacing="4">
+          VELOX
+        </text>
+      </g>
+
+      <!-- 4. CLEAN MID-CENTURY BRAND LOCKUP ON TABLETOP -->
+      <g transform="translate(540, 1500)" text-anchor="middle" fill="#18181b">
+        <text x="0" y="0" font-family="'Helvetica Neue', 'Arial Black', sans-serif" font-weight="900" font-size="108" letter-spacing="14">
+          VELOX
+        </text>
+        <text x="206" y="-66" font-family="'Helvetica Neue', Arial, sans-serif" font-weight="700" font-size="22">
+          ™
+        </text>
+        <line x1="-220" y1="28" x2="220" y2="28" stroke="#18181b" stroke-width="3" />
+        <text x="0" y="72" font-family="'Helvetica Neue', Arial, sans-serif" font-weight="700" font-size="24" letter-spacing="6">
+          APPLIANCES FOR QUIET HOMES
+        </text>
+      </g>
+
+      <!-- 5. POLITE, DEADPAN FINE PRINT -->
+      <g text-anchor="middle" fill="#18181b" opacity="0.78"
+         font-family="'Helvetica Neue', Arial, sans-serif" font-weight="500" font-size="19" letter-spacing="0.4">
+        <text x="540" y="1802">Do not unplug during firmware updates.</text>
+        <text x="540" y="1834">Bread preferences may be shared with local municipalities.</text>
+      </g>
+
+      <!-- Subtle paper diffusion -->
+      <rect width="1080" height="1920" fill="url(#subtleGlow)" pointer-events="none" />
+    </svg>
+  </div>
+
+  <script>
+    document.getElementById("downloadBtn").addEventListener("click", () => {
+      const svgEl = document.getElementById("adSvg");
+      const serializer = new XMLSerializer();
+      const svgString = serializer.serializeToString(svgEl);
+      const svgBlob = new Blob([svgString], { type: "image/svg+xml;charset=utf-8" });
+      const url = URL.createObjectURL(svgBlob);
+
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        canvas.width = 1080;
+        canvas.height = 1920;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        URL.revokeObjectURL(url);
+
+        const jpgDataUrl = canvas.toDataURL("image/jpeg", 0.95);
+        const link = document.createElement("a");
+        link.href = jpgDataUrl;
+        link.download = "velox-ad.jpg";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      };
+      img.src = url;
+    });
+  </script>
+</body>
+</html>
