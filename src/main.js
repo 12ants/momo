@@ -216,6 +216,7 @@ let filterButtons = [];
 function renderFilters() {
   const all = state.all();
   const cats = [...categories, ...(state.local.length ? ["Local"] : [])];
+  el.assetCount.textContent = String(all.length);
   filterButtons = [
     { key: "All", label: "All", count: all.length },
     ...cats.map((c) => ({ key: c, label: c, count: all.filter((m) => m.category === c).length })),
