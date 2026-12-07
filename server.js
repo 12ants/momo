@@ -68,7 +68,7 @@ const server = createServer((req, res) => {
 
 server.on("error", (err) => {
   if (err.code === "EADDRINUSE") {
-    console.error(`\n  Port ${port} is already in use.\n  Try: PORT=5174 npm start\n`);
+    console.error(`\n  Port ${port} is already in use.\n  Try: PORT=5174 pnpm start\n`);
     process.exit(1);
   }
   throw err;

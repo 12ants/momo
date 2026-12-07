@@ -4,9 +4,9 @@ Zero-build GLB viewer. three.js and decoders are vendored in `vendor/three/`; im
 
 ## Commands
 
-- `npm start` / `npm run dev` — `node server.js`, static server on **port 3000** (`PORT=5174 npm start` to override). README wrongly says 5173.
-- `npm run lint` / `npm run build` — `node --check` syntax checks on `server.js` + `src/*.js` only. No ESLint, no TypeScript.
-- `npm run thumbs` — regenerates `thumbs/*.webp` via Playwright Chromium. Requires the server running first (`npm start`) and `npx playwright install chromium` once. `BASE_URL` overrides `http://localhost:3000`.
+- `pnpm start` / `pnpm dev` — `node server.js`, static server on **port 3000** (`PORT=5174 pnpm start` to override). README wrongly says 5173.
+- `pnpm lint` / `pnpm build` — `node --check` syntax checks on `server.js` + `src/*.js` only. No ESLint, no TypeScript.
+- `pnpm thumbs` — regenerates `thumbs/*.webp` via Playwright Chromium. Requires the server running first (`pnpm start`) and `pnpm exec playwright install chromium` once. `BASE_URL` overrides `http://localhost:3000`.
 
 ## Models (important)
 
@@ -17,7 +17,7 @@ Zero-build GLB viewer. three.js and decoders are vendored in `vendor/three/`; im
 ## Thumbnails
 
 - `thumbs/` holds pre-rendered `.webp` thumbnails keyed by model basename. New models lack thumbnails and fall back to letter initials.
-- Regenerate: `npm start` (terminal 1), then `npm run thumbs` (terminal 2). Needs Playwright Chromium; falls back to cached build or `CHROME_PATH`.
+- Regenerate: `pnpm start` (terminal 1), then `pnpm thumbs` (terminal 2). Needs Playwright Chromium; falls back to cached build or `CHROME_PATH`.
 
 ## Layout
 
@@ -31,6 +31,6 @@ Zero-build GLB viewer. three.js and decoders are vendored in `vendor/three/`; im
 ## Gotchas
 
 - `server.js` default port is 3000, not 5173.
-- `npm run lint` is only a syntax check; it will not catch logic errors.
+- `pnpm lint` is only a syntax check; it will not catch logic errors.
 - `models/` paths must start with `models/`; root-level references 404.
 - Dropped `.glb` files are loaded via object URLs, tagged `Local`, never written to the repo.

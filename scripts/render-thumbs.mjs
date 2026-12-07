@@ -2,15 +2,15 @@
 /**
  * Renders the sidebar thumbnails by opening the viewer in thumbnail mode.
  *
- *   1. npm start
- *   2. npm run thumbs        (needs `npx playwright install chromium` once)
+ *   1. pnpm start
+ *   2. pnpm run thumbs       (needs `pnpm exec playwright install chromium` once)
  *
  * Set CHROME_PATH=/path/to/chrome to use a specific Chromium build.
  */
 import { chromium } from "playwright";
-import { existsSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { models } from "../src/models.js";
 
 const BASE = process.env.BASE_URL || "http://localhost:3000";
@@ -19,7 +19,7 @@ const LAUNCH_ARGS = ["--no-sandbox", "--use-angle=swiftshader", "--enable-unsafe
 /**
  * Locate a cached Chromium build. Playwright pins one exact build number, so
  * plain chromium.launch() fails when the cache holds a different one; falling
- * back to whatever build exists keeps `npm run thumbs` working.
+ * back to whatever build exists keeps `pnpm run thumbs` working.
  */
 function detectChromium() {
   if (process.env.CHROME_PATH) return process.env.CHROME_PATH;
@@ -46,7 +46,7 @@ async function launchBrowser() {
     if (!chrome) {
       throw new Error(
         `Could not launch Chromium (${err.message.split("\n")[0]}). ` +
-          "Run `npx playwright install chromium` or set CHROME_PATH.",
+          "Run `pnpm exec playwright install chromium` or set CHROME_PATH.",
       );
     }
     console.log(`Playwright's pinned Chromium is unavailable — using ${chrome}`);
@@ -69,18 +69,35 @@ async function webpFromPng(page, png) {
   return Buffer.from(out, "base64");
 }
 
+const args = process.argv.slice(2);
+const onlyMissing = args.includes("--only-missing");
+const filters = args.filter((a) => !a.startsWith("-"));
+
+const targetModels = models.filter((m) => {
+  const out = m.thumb || `thumbs/${basename(m.file).replace(/\.glb$/i, "")}.webp`;
+  if (onlyMissing && existsSync(out)) return false;
+  if (filters.length && !filters.some((f) => m.file === f || m.file.endsWith(f))) return false;
+  return true;
+});
+
+if (!targetModels.length) {
+  console.log("All target thumbnails are up to date.");
+  process.exit(0);
+}
+
 const browser = await launchBrowser();
 const page = await browser.newPage({ viewport: { width: 384, height: 384 }, deviceScaleFactor: 1 });
 page.on("pageerror", (e) => console.error("pageerror:", e.message));
 
 let ok = 0;
-for (const m of models) {
-  const out = `thumbs/${m.file.replace(/\.glb$/i, "")}.webp`;
+for (const m of targetModels) {
+  const out = m.thumb || `thumbs/${basename(m.file).replace(/\.glb$/i, "")}.webp`;
   try {
     await page.goto(`${BASE}/?thumb=${encodeURIComponent(m.file)}`, { waitUntil: "networkidle", timeout: 60000 });
     await page.waitForFunction(() => window.__thumbReady === true, { timeout: 90000 });
     await page.waitForTimeout(300);
-    const png = await page.screenshot({ animations: "disabled" });
+    const png = await page.screenshot({ animations: "disabled", timeout: 60000 });
+    mkdirSync(dirname(out), { recursive: true });
     writeFileSync(out, await webpFromPng(page, png));
     ok++;
     console.log(`✓ ${m.file}`);
@@ -90,4 +107,4 @@ for (const m of models) {
 }
 
 await browser.close();
-console.log(`\n${ok}/${models.length} thumbnails written to thumbs/`);
+console.log(`\n${ok}/${targetModels.length} thumbnails written to thumbs/`);

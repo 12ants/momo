@@ -4,12 +4,19 @@
   "private": true,
   "description": "A local 3D viewer for every GLB asset in the repository",
   "type": "module",
+  "packageManager": "pnpm@12.21.0",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "start": "node server.js",
     "dev": "node server.js",
     "build": "node --check server.js && node --check src/main.js && node --check src/models.js && node --check src/editor.js && node --check src/optimizer.js && node --check src/rigger.js",
     "lint": "node --check server.js && node --check src/main.js && node --check src/models.js && node --check src/editor.js && node --check src/optimizer.js && node --check src/rigger.js",
-    "thumbs": "node scripts/render-thumbs.mjs"
+    "models": "node scripts/generate-models.mjs",
+    "optimize": "node scripts/optimize-models.mjs",
+    "thumbs": "node scripts/render-thumbs.mjs",
+    "assets": "bash scripts/build-assets.sh"
   },
   "repository": {
     "type": "git",

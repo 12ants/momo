@@ -8,10 +8,10 @@ at runtime (three.js and all decoders are vendored in `vendor/three/`).
 ## Quick start
 
 ```bash
-npm start        # → http://localhost:5173
+pnpm start       # → http://localhost:5173
 ```
 
-`npm install` is only needed for regenerating thumbnails. Any static file
+`pnpm install` is only needed for regenerating thumbnails. Any static file
 server works as well:
 
 ```bash
@@ -20,7 +20,7 @@ python3 -m http.server 5173
 
 A server is required — GLB files cannot be fetched over `file://`. The
 bundled `server.js` is a tiny zero-dependency Node static server; use
-`PORT=5174 npm start` to change the port.
+`PORT=5174 pnpm start` to change the port.
 
 ## The library
 
@@ -61,11 +61,11 @@ The sidebar thumbnails are real renders of each model. To rebuild them after
 adding or editing models:
 
 ```bash
-npm start                     # terminal 1 — the viewer must be running
-npm run thumbs                # terminal 2 — writes thumbs/*.webp
+pnpm start                    # terminal 1 — the viewer must be running
+pnpm run thumbs               # terminal 2 — writes thumbs/*.webp
 ```
 
-This needs Playwright's Chromium (`npx playwright install chromium`, once).
+This needs Playwright's Chromium (`pnpm exec playwright install chromium`, once).
 If that exact build is missing, the script falls back to any Chromium in the
 Playwright cache, or set `CHROME_PATH=/path/to/chrome` explicitly. `BASE_URL`
 overrides the viewer URL (default `http://localhost:5173`).
